@@ -67,7 +67,7 @@ installer는 기존 pi-bootstrap Git 패키지에도 검색 진입점 제외 필
 python3 scripts/install-pi-tools.py
 ```
 
-위 명령은 시작 모델과 도구 기본값을 적용합니다. 변경 전 `settings.json`을 `backups/`에 0600으로
+위 명령은 시작 모델과 도구 기본값을 적용하고, 대화형 Pi의 일시적 오류 재시도를 활성화해 최대 5회로 설정합니다. 기존 재시도 간격과 provider 설정은 보존합니다. 변경 전 `settings.json`을 `backups/`에 0600으로
 백업하고 원자적으로 갱신하며, 재실행 시 변경이 없으면 백업을 만들지 않습니다.
 `PI_CODING_AGENT_DIR`로 대상을 지정할 수 있습니다. 명시적으로 비활성화한
 `builtin:codemode`나 심볼릭 링크 설정 파일은 자동으로 덮어쓰지 않습니다.

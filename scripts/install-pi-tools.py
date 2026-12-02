@@ -65,6 +65,13 @@ def apply_model_defaults(settings):
     return {**settings, **defaults}
 
 
+def apply_retry_defaults(settings):
+    retry = settings.get("retry", {})
+    if not isinstance(retry, dict):
+        raise ValueError("retry must be an object")
+    return {**settings, "retry": {**retry, "enabled": True, "maxRetries": 5}}
+
+
 def install(agent):
     path = agent / "settings.json"
     if path.is_symlink():
@@ -72,6 +79,7 @@ def install(agent):
     old = path.read_bytes() if path.exists() else None
     settings = json.loads(old) if old is not None else {}
     updated = apply_model_defaults(disable_bundled_search(enable_codemode(settings)))
+    updated = apply_retry_defaults(updated)
     if "-builtin:codemode" in settings.get("extensions", []):
         raise ValueError("builtin:codemode is disabled; review extensions first")
     if updated == settings:
@@ -104,4 +112,4 @@ if __name__ == "__main__":
         changed = install(agent)
     except (ValueError, OSError) as exc:
         raise SystemExit(f"Cannot apply Pi defaults ({type(exc).__name__}); check settings and permissions") from None
-    print("Pi defaults applied: managed startup model, Codemode on, bundled Data Store search off; start a new Pi session." if changed else "Pi defaults already applied.")
+    print("Pi defaults applied: managed startup model, auto-retry (5), Codemode on, bundled Data Store search off; start a new Pi session." if changed else "Pi defaults already applied.")

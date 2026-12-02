@@ -92,13 +92,20 @@ class PiToolsTests(unittest.TestCase):
         self.assertEqual(tools.apply_model_defaults(result), result)
         self.assertEqual(settings["defaultModel"], "old-model")
 
+    def test_retry_overrides_only_managed_fields(self):
+        retry = {"enabled": False, "maxRetries": 1, "provider": {"maxRetries": 0}, "baseDelayMs": 5000}
+        self.assertEqual(tools.apply_retry_defaults({"retry": retry})["retry"],
+                         {**retry, "enabled": True, "maxRetries": 5})
+        with self.assertRaises(ValueError):
+            tools.apply_retry_defaults({"retry": False})
+
     def test_new_settings(self):
         with tempfile.TemporaryDirectory() as d:
             agent = Path(d) / "agent"
             tools.install(agent)
             self.assertEqual(json.loads((agent / "settings.json").read_text()),
                              {"defaultTools": ["+codemode"], "defaultProvider": "openai-codex",
-                              "defaultModel": "gpt-6.2-astra"})
+                              "defaultModel": "gpt-6.2-astra", "retry": {"enabled": True, "maxRetries": 5}})
 
     def test_refuse_disabled_builtin_or_symlink(self):
         with tempfile.TemporaryDirectory() as d:
