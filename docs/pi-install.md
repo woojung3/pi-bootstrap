@@ -29,6 +29,9 @@ pi list
 기본 대상은 `~/.pi/agent`입니다. pi 공식 변수인 `PI_CODING_AGENT_DIR`로
 별도 절대 경로를 지정하면 모델 설정과 패키지 설치가 모두 그 경로를 사용합니다.
 
+전역 지침 `AGENTS.md`는 이 checkout의 `config/AGENTS.md`에 연결합니다. checkout을 유지하고,
+기존 개인 지침 파일이나 다른 링크가 있으면 먼저 직접 조정하세요. 새 Pi 세션부터 읽습니다.
+
 bootstrap은 패키지 설치 전에 설정 검증과 기존 settings 백업을 수행합니다.
 패키지 설치가 전부 성공한 뒤 모델 catalog를 백업·교체합니다. 백업은 설정 디렉터리의
 `backups/`에 0600으로 저장합니다. 패키지 설치 자체는 트랜잭션이 아니므로 실패 시

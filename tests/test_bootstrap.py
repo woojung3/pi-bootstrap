@@ -78,6 +78,25 @@ class BootstrapTests(unittest.TestCase):
             model_backups = list((agent / "backups").glob("models-*.json"))
             self.assertEqual(len(model_backups), 1)
             self.assertEqual(model_backups[0].read_text(), models)
+            instructions = agent / "AGENTS.md"
+            self.assertEqual(instructions.readlink(), ROOT / "config/AGENTS.md")
+            command = [str(ROOT / "scripts/bootstrap.sh")]
+            subprocess.run(command, env=env, capture_output=True, check=True)
+            for foreign_link in (False, True):
+                instructions.unlink()
+                if foreign_link:
+                    instructions.symlink_to(temp / "foreign")
+                else:
+                    instructions.write_text("personal")
+                old_calls = log.read_bytes()
+                blocked = subprocess.run(command, env=env, capture_output=True, text=True)
+                self.assertNotEqual(blocked.returncode, 0)
+                self.assertIn("Refusing to replace", blocked.stderr)
+                self.assertEqual(log.read_bytes(), old_calls)
+                if foreign_link:
+                    self.assertEqual(instructions.readlink(), temp / "foreign")
+                else:
+                    self.assertEqual(instructions.read_text(), "personal")
             (agent / "models.json").chmod(0o644)
             subprocess.run([str(ROOT / "scripts/install-pi-config.sh")], env=env, capture_output=True, check=True)
             self.assertEqual(len(list((agent / "backups").glob("models-*.json"))), 1)

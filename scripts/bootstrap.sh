@@ -11,6 +11,22 @@ for command in pi node npm git python3; do
     exit 1
   }
 done
+instructions="$PI_CODING_AGENT_DIR/AGENTS.md"
+source_file="$ROOT/config/AGENTS.md"
+check_instructions() {
+  for other in AGENTS.override.md AGENTS.MD CLAUDE.md CLAUDE.MD; do
+    if [[ -e "$PI_CODING_AGENT_DIR/$other" || -L "$PI_CODING_AGENT_DIR/$other" ]]; then
+      echo "Existing global context: $other; review before installing AGENTS.md" >&2
+      return 1
+    fi
+  done
+  if [[ -e "$instructions" || -L "$instructions" ]]; then
+    [[ -L "$instructions" && "$(readlink "$instructions")" == "$source_file" ]] || {
+      echo "Refusing to replace existing $instructions" >&2; return 1
+    }
+  fi
+}
+check_instructions
 python3 "$ROOT/scripts/verify-models.py"
 SOURCES="$(node - "$ROOT" <<'JS'
 const fs = require('node:fs');
@@ -44,6 +60,10 @@ done <<< "$SOURCES"
 
 "$ROOT/scripts/install-pi-config.sh"
 python3 "$ROOT/scripts/install-pi-tools.py"
+check_instructions
+if [[ ! -L "$instructions" ]]; then
+  ln -s "$source_file" "$instructions"
+fi
 printf '\n%s\n' \
   'Bootstrap complete. Verify with: pi list' \
   'Provide LITELLM_API_KEY through your local secret loader.' \
