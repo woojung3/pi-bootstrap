@@ -77,7 +77,7 @@ for (const id of ['sonnet', 'claude-sonnet-5-5', 'haiku', 'claude-haiku-5-5']) {
     def test_retired_and_unapproved_models_rejected(self):
         for model_id in ("grok-4.3", "grok-4.5", "grok-4.6", "grok-4.7",
                          "gemini-4-argon-preview", "chatgpt-6-astra", "gpt-oss-120b",
-                         "deepseek-v3.2", "claude-sonnet-5", "claude-haiku-4-5"):
+                         "deepseek-v3.2", "glm-5.2", "deepseek-v4.1-flash", "claude-sonnet-5", "claude-haiku-4-5"):
             with self.subTest(model=model_id):
                 self.models.append({"id": model_id})
                 with self.assertRaises(SystemExit):
@@ -103,7 +103,7 @@ for (const id of ['sonnet', 'claude-sonnet-5-5', 'haiku', 'claude-haiku-5-5']) {
                     model.update(original)
 
     def test_partner_metadata_regressions_rejected(self):
-        for model_id in ("gemini-4-argon", "deepseek-v4.1-flash"):
+        for model_id in ("gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"):
             for field, value in (
                 ("contextWindow", 200000), ("maxTokens", 8192),
                 ("input", ["text"]), ("reasoning", False),
