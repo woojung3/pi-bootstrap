@@ -42,9 +42,9 @@ Catalog 검증과 짧은 실제 Pi smoke는 Gateway의 장문 continuation, cach
 
 ## 시작 모델과 기본 도구
 
-Pi의 시작 모델 원본은 `config/pi-defaults.json`이며 `openai-codex/gpt-6.2-astra`를 사용합니다.
-bootstrap과 `scripts/install-pi-tools.py`가 `settings.json`의 `defaultProvider`·`defaultModel`을
-이 값으로 갱신합니다. thinking 수준·인증·다른 사용자 설정은 보존합니다.
+새 Pi 세션의 기본 모델은 `openai-codex/gpt-6.3-astra`, thinking은 `high`입니다.
+bootstrap과 `scripts/install-pi-tools.py`는 `config/pi-defaults.json`을 읽어 `settings.json`의
+`defaultProvider`·`defaultModel`·`defaultThinkingLevel`을 갱신합니다. 모델별 thinking 설정은 유지되며 전역 기본값보다 우선합니다.
 Pi 기본 제공 모델 catalog를 사용하며 LiteLLM catalog에 복제하지 않습니다.
 새 세션의 기본값이며 재개한 세션의 모델·프로젝트/CLI 재정의는 별개입니다.
 자동화 앱·Swarm·`process_content`의 모델 선택은 바꾸지 않습니다.

@@ -85,10 +85,10 @@ class PiToolsTests(unittest.TestCase):
 
     def test_model_defaults_replace_only_startup_selection(self):
         settings = {"defaultProvider": "old", "defaultModel": "old-model",
-                    "defaultThinkingLevel": "high", "theme": "keep", "packages": ["keep"]}
+                    "defaultThinkingLevel": "medium", "theme": "keep", "packages": ["keep"]}
         result = tools.apply_model_defaults(settings)
         self.assertEqual(result, {**settings, "defaultProvider": "openai-codex",
-                                  "defaultModel": "gpt-6.2-astra"})
+                                  "defaultModel": "gpt-6.3-astra", "defaultThinkingLevel": "high"})
         self.assertEqual(tools.apply_model_defaults(result), result)
         self.assertEqual(settings["defaultModel"], "old-model")
 
@@ -105,7 +105,8 @@ class PiToolsTests(unittest.TestCase):
             tools.install(agent)
             self.assertEqual(json.loads((agent / "settings.json").read_text()),
                              {"defaultTools": ["+codemode"], "defaultProvider": "openai-codex",
-                              "defaultModel": "gpt-6.2-astra", "retry": {"enabled": True, "maxRetries": 5}})
+                              "defaultModel": "gpt-6.3-astra", "defaultThinkingLevel": "high",
+                              "retry": {"enabled": True, "maxRetries": 5}})
 
     def test_refuse_disabled_builtin_or_symlink(self):
         with tempfile.TemporaryDirectory() as d:

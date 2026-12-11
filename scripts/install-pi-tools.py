@@ -59,9 +59,10 @@ def apply_model_defaults(settings):
     path = Path(__file__).resolve().parents[1] / "config/pi-defaults.json"
     defaults = json.loads(path.read_text())
     if (not isinstance(defaults, dict)
-            or set(defaults) != {"defaultProvider", "defaultModel"}
-            or not all(isinstance(v, str) and v.strip() for v in defaults.values())):
-        raise ValueError("Pi defaults must contain a nonempty provider and model")
+            or set(defaults) != {"defaultProvider", "defaultModel", "defaultThinkingLevel"}
+            or not all(isinstance(v, str) and v.strip() for v in defaults.values())
+            or defaults["defaultThinkingLevel"] not in {"off", "minimal", "low", "medium", "high", "xhigh", "max"}):
+        raise ValueError("Pi defaults require a provider, model and valid thinking level")
     return {**settings, **defaults}
 
 
@@ -112,4 +113,4 @@ if __name__ == "__main__":
         changed = install(agent)
     except (ValueError, OSError) as exc:
         raise SystemExit(f"Cannot apply Pi defaults ({type(exc).__name__}); check settings and permissions") from None
-    print("Pi defaults applied: managed startup model, auto-retry (5), Codemode on, bundled Data Store search off; start a new Pi session." if changed else "Pi defaults already applied.")
+    print("Pi defaults applied: managed startup model and thinking level, auto-retry (5), Codemode on, bundled Data Store search off; start a new Pi session." if changed else "Pi defaults already applied.")
